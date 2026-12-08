@@ -6,16 +6,22 @@ on:
   pull_request:
 
 jobs:
-  luacheck:
+  checks:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
 
-      - name: Install Lua and Luacheck
+      - name: Install luacheck and stylua
         run: |
           sudo apt-get update
-          sudo apt-get install -y luarocks
+          sudo apt-get install -y luarocks unzip curl
           sudo luarocks install luacheck
+          curl -fsSL https://github.com/JohnnyMorganz/StyLua/releases/latest/download/stylua-linux-x86_64.zip -o /tmp/stylua.zip
+          unzip -o /tmp/stylua.zip -d /tmp
+          sudo mv /tmp/stylua /usr/local/bin/stylua
 
-      - name: Check Lua files
-        run: luacheck nvim --globals vim
+      - name: Check formatting
+        run: stylua --check init.lua lua
+
+      - name: Lint Lua
+        run: luacheck init.lua lua
