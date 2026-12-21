@@ -68,6 +68,32 @@ if fn.isdirectory(dotnet_tools) == 1 then
   end
 end
 
+-- Make CMake discoverable even if Neovim inherited a stale PATH (for example
+-- right after installing CMake via winget, or when started from a launcher).
+if fn.has("win32") == 1 and fn.executable("cmake") ~= 1 then
+  local cmake_dirs = {
+    "C:\\Program Files\\CMake\\bin",
+    fn.expand("$LOCALAPPDATA") .. "\\Programs\\CMake\\bin",
+    "C:\\msys64\\ucrt64\\bin",
+    "C:\\msys64\\mingw64\\bin",
+    "C:\\msys64\\usr\\bin",
+  }
+
+  -- Also fall back to the CMake bundled with Visual Studio.
+  local vs_pattern = "C:\\Program Files\\Microsoft Visual Studio\\*\\*\\Common7\\IDE"
+    .. "\\CommonExtensions\\Microsoft\\CMake\\CMake\\bin"
+  for _, dir in ipairs(fn.glob(vs_pattern, false, true)) do
+    table.insert(cmake_dirs, dir)
+  end
+
+  for _, dir in ipairs(cmake_dirs) do
+    if fn.filereadable(dir .. "\\cmake.exe") == 1 then
+      vim.env.PATH = dir .. ";" .. (vim.env.PATH or "")
+      break
+    end
+  end
+end
+
 -- Winbar with a file icon and the file name
 function _G.custom_winbar()
   -- Do not show a winbar in terminals, quickfix lists, telescope prompts, ...
