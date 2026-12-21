@@ -14,6 +14,37 @@ return {
   {
     "Civitasv/cmake-tools.nvim",
     dependencies = { "nvim-lua/plenary.nvim" },
+    -- Load the plugin lazily when its Ex commands are used, not only when a
+    -- keymap fires. Without `cmd`, `:CMakeBuild` and friends are unknown until
+    -- the plugin is loaded for the first time.
+    cmd = {
+      "CMakeGenerate",
+      "CMakeClean",
+      "CMakeBuild",
+      "CMakeQuickBuild",
+      "CMakeInstall",
+      "CMakeRun",
+      "CMakeQuickRun",
+      "CMakeRunCurrentFile",
+      "CMakeBuildCurrentFile",
+      "CMakeRunTest",
+      "CMakeLaunchArgs",
+      "CMakeOpenCache",
+      "CMakeStopExecutor",
+      "CMakeStopRunner",
+      "CMakeOpenExecutor",
+      "CMakeOpenRunner",
+      "CMakeCloseExecutor",
+      "CMakeCloseRunner",
+      "CMakeSelectBuildType",
+      "CMakeSelectKit",
+      "CMakeSelectCwd",
+      "CMakeSelectBuildDir",
+      "CMakeSelectBuildTarget",
+      "CMakeSelectLaunchTarget",
+      "CMakeSettings",
+      "CMakeTargetSettings",
+    },
     keys = {
       { "<leader>mb", "<cmd>CMakeBuild<CR>", desc = "CMake build" },
       { "<leader>mr", "<cmd>CMakeRun<CR>", desc = "CMake run" },
@@ -26,10 +57,13 @@ return {
       cmake_generate_options = { "-DCMAKE_EXPORT_COMPILE_COMMANDS=1" },
       cmake_build_directory = "out/${variant:buildType}",
       -- Put compile_commands.json next to the sources so clangd and
-      -- clang-tidy work without extra flags.
+      -- clang-tidy work without extra flags. Resolve the directory lazily so
+      -- `:cd` after startup still copies the file into the right project.
       cmake_compile_commands_options = {
         action = "copy",
-        target = vim.uv.cwd,
+        target = function()
+          return vim.fn.getcwd()
+        end,
       },
     },
   },
