@@ -49,7 +49,8 @@ return {
     "lukas-reineke/indent-blankline.nvim",
     main = "ibl",
     opts = {
-      indent = { char = "â–" },
+      indent = { char = "¦" },
+      scope = { enabled = true },
     },
   },
 

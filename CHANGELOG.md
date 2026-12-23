@@ -1,5 +1,28 @@
 # Changelog
 
+## 2.1.0 - 2026-05-13
+
+### Fixed
+
+- Fixed broken UTF-8 UI characters in options/UI and cleaned README encoding artifacts.
+- Replaced deprecated `vim.highlight.on_yank` with `vim.hl.on_yank`.
+- Removed the `<Tab>` buffer mapping conflict so `<Tab>`/`<C-i>` jumplist navigation works again.
+- `BufReadPost` last-cursor restore now skips special buffers (help/commit/rebase).
+- Lualine now follows the active colorscheme (`theme = "auto"`).
+
+### Added
+
+- Navigation/editing: `nvim-surround`, buffer cycling on `<S-h>`/`<S-l>`.
+- Git: extra gitsigns actions (stage/reset buffer, blame line, toggle line blame, diff).
+- LSP UX: Telescope-backed definitions/references/implementations/type definitions, symbols, inlay-hint toggle.
+- Terminal: dedicated float/horizontal toggles and a Lazygit terminal (`<leader>tg`).
+- Formatting: format-on-save toggle (`<leader>cF`) and a built-in clang-format fallback style (4 spaces) so C/C++ formatting works without a project `.clang-format`.
+
+### Changed
+
+- Added safe editor defaults (`confirm`, `splitkeep`, `inccommand`, `pumheight`, smarter `grepprg` when `rg` is available).
+- Telescope defaults tuned (smart path display, layout, hidden live-grep args, resume/symbols/diagnostics pickers).
+
 ## 2.0.0 - 2026-12-08
 
 ### Fixed

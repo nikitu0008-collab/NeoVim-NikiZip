@@ -11,6 +11,15 @@ return {
         end,
         desc = "Format buffer",
       },
+      {
+        "<leader>cF",
+        function()
+          vim.g.disable_autoformat = not vim.g.disable_autoformat
+          local state = vim.g.disable_autoformat and "disabled" or "enabled"
+          vim.notify("Format on save " .. state)
+        end,
+        desc = "Toggle format on save",
+      },
     },
     opts = {
       formatters_by_ft = {
@@ -20,10 +29,20 @@ return {
         lua = { "stylua" },
         cs = { "csharpier" },
       },
-      format_on_save = {
-        timeout_ms = 1500,
-        lsp_format = "fallback",
+      formatters = {
+        ["clang-format"] = {
+          -- Use project .clang-format when present; otherwise apply a sane 4-space default.
+          prepend_args = {
+            "--fallback-style={BasedOnStyle: LLVM, IndentWidth: 4, TabWidth: 4, UseTab: Never, AccessModifierOffset: -4, BreakBeforeBraces: Attach, AllowShortIfStatementsOnASingleLine: Never, AllowShortFunctionsOnASingleLine: Empty, AllowShortLoopsOnASingleLine: false, PointerAlignment: Left, ColumnLimit: 120, SortIncludes: true}",
+          },
+        },
       },
+      format_on_save = function()
+        if vim.g.disable_autoformat or vim.b.disable_autoformat then
+          return
+        end
+        return { timeout_ms = 1500, lsp_format = "fallback" }
+      end,
     },
   },
 

@@ -29,13 +29,18 @@ opt.cursorline = true
 opt.signcolumn = "yes"
 opt.fillchars = { eob = " " }
 opt.list = true
-opt.listchars = { tab = "Â» ", trail = "Â·" }
+opt.listchars = { tab = "» ", trail = "·" }
 
 -- Search
 opt.ignorecase = true
 opt.smartcase = true
 opt.incsearch = true
 opt.hlsearch = true
+opt.inccommand = "split"
+if vim.fn.executable("rg") == 1 then
+  opt.grepprg = "rg --vimgrep --smart-case --hidden --glob=!.git/"
+  opt.grepformat = "%f:%l:%c:%m"
+end
 
 -- Editing
 opt.clipboard = "unnamedplus"
@@ -43,6 +48,9 @@ opt.mouse = "a"
 opt.undofile = true
 opt.updatetime = 250
 opt.timeoutlen = 300
+opt.confirm = true
+opt.splitkeep = "screen"
+opt.pumheight = 10
 opt.completeopt = "menu,menuone,noselect"
 opt.synmaxcol = 512
 

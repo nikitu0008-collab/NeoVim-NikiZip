@@ -21,6 +21,13 @@ return {
   },
 
   {
+    "kylechui/nvim-surround",
+    version = "*",
+    event = "VeryLazy",
+    opts = {},
+  },
+
+  {
     "folke/flash.nvim",
     event = "VeryLazy",
     keys = {

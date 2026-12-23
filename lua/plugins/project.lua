@@ -11,12 +11,60 @@ return {
     "akinsho/toggleterm.nvim",
     version = "*",
     keys = {
-      { "<leader>tt", "<cmd>ToggleTerm<CR>", desc = "Toggle terminal" },
+      { "<leader>tt", "<cmd>ToggleTerm direction=float<CR>", desc = "Toggle terminal (float)" },
+      { "<leader>th", "<cmd>ToggleTerm direction=horizontal size=15<CR>", desc = "Toggle terminal (horizontal)" },
+      { "<leader>tg", function() _G.NikizipToggleLazyGit() end, desc = "Toggle Lazygit" },
     },
     opts = {
       direction = "float",
       float_opts = { border = "rounded" },
+      size = function(term)
+        if term.direction == "horizontal" then
+          return 15
+        elseif term.direction == "vertical" then
+          return math.floor(vim.o.columns * 0.4)
+        end
+      end,
+      persist_size = true,
+      shade_terminals = false,
     },
+    config = function(_, opts)
+      require("toggleterm").setup(opts)
+
+      local Terminal = require("toggleterm.terminal").Terminal
+      local lazygit = Terminal:new({
+        cmd = "lazygit",
+        hidden = true,
+        direction = "float",
+        float_opts = { border = "rounded" },
+        on_open = function(term)
+          vim.keymap.set("t", "<esc>", "<esc>", { buffer = term.bufnr, silent = true })
+        end,
+      })
+
+      function _G.NikizipToggleLazyGit()
+        if vim.fn.executable("lazygit") ~= 1 then
+          vim.notify("lazygit is not installed or not in PATH", vim.log.levels.WARN)
+          return
+        end
+        lazygit:toggle()
+      end
+
+      vim.api.nvim_create_autocmd("TermOpen", {
+        group = vim.api.nvim_create_augroup("NikiZipTerminal", { clear = true }),
+        pattern = "term://*",
+        callback = function(args)
+          local map = function(lhs, rhs, desc)
+            vim.keymap.set("t", lhs, rhs, { buffer = args.buf, desc = desc })
+          end
+          map("<Esc><Esc>", [[<C-\><C-n>]], "Exit terminal mode")
+          map("<C-h>", [[<Cmd>wincmd h<CR>]], "Focus left window")
+          map("<C-j>", [[<Cmd>wincmd j<CR>]], "Focus lower window")
+          map("<C-k>", [[<Cmd>wincmd k<CR>]], "Focus upper window")
+          map("<C-l>", [[<Cmd>wincmd l<CR>]], "Focus right window")
+        end,
+      })
+    end,
   },
 
   {
