@@ -30,6 +30,14 @@
   filetype mapping.
 - `init.lua` rotates `lsp.log` when it exceeds 10 MB and logs LSP errors only.
 
+### Fixed
+
+- `clang-format` no longer reformats C/C++ projects without a `.clang-format`
+  file to clang-format's 2-space default; such projects now use a 4-space
+  LLVM-based fallback (`IndentWidth: 4`, `TabWidth: 4`, `UseTab: Never`,
+  `ColumnLimit: 100`), while a project's `.clang-format` still takes
+  precedence.
+
 ### Changed
 
 - `lualine` now uses `theme = "auto"`, shows the git branch, diagnostics, lazy

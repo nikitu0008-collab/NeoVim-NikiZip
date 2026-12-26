@@ -13,7 +13,7 @@ manually assembling an LSP, formatter, debugger and plugin stack.
 - **C#**: `csharp_ls`, `csharpier` and .NET debugging with `netcoredbg`.
 - **Python**: `pyright` with automatic virtualenv detection (`.venv`, `venv`, `env`).
 - **Completion**: `nvim-cmp` + `cmp-buffer` / `cmp-path` / LuaSnip with `lspkind` icons.
-- **Formatting**: Conform with format-on-save and LSP fallback.
+- **Formatting**: Conform with format-on-save, a 4-space clang-format fallback and LSP fallback.
 - **Linting**: `nvim-lint` (clang-tidy) on save.
 - **Debugging**: `nvim-dap` with project-aware C/C++ launch configurations, DAP UI and virtual text.
 - **Navigation**: Telescope, Neo-tree, Flash and Trouble.
@@ -169,6 +169,9 @@ The configuration also provides:
 - `s` / `S` are remapped by Flash. Use `cl` / `cc` if you need the default substitute behaviour.
 - Format-on-save only runs for filetypes with a configured formatter
   (`c`, `cpp`, `rust`, `lua`, `cs`).
+- C/C++ files are formatted with `clang-format` on save. A project's own `.clang-format` is
+  respected; when there is none, a 4-space LLVM-based fallback is used (`IndentWidth: 4`,
+  `TabWidth: 4`, `UseTab: Never`, `ColumnLimit: 100`) instead of clang-format's 2-space default.
 - Themes are loaded lazily and the selection is persisted in `stdpath("state")/theme.txt`.
   Koda is the default; `:Theme` opens the picker, and `:Theme <name>` sets a theme directly
   (see `lua/config/colorschemes.lua` for the full list, including Catppuccin and Yorumi).

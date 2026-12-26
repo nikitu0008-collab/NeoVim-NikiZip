@@ -1,3 +1,16 @@
+-- clang-format's own default when no .clang-format is found is LLVM with
+-- 2-space indentation. Use the same 4-space style as Neovim instead, while
+-- still letting a project's .clang-format win when one exists.
+local clang_format_fallback = "{BasedOnStyle: LLVM, IndentWidth: 4, TabWidth: 4, UseTab: Never, ColumnLimit: 100}"
+
+local function has_clang_format_file(filename)
+  if not filename or filename == "" then
+    return false
+  end
+  local start = vim.fs.dirname(filename)
+  return vim.fs.find(".clang-format", { path = start, upward = true })[1] ~= nil
+end
+
 return {
   {
     "stevearc/conform.nvim",
@@ -19,6 +32,16 @@ return {
         rust = { "rustfmt" },
         lua = { "stylua" },
         cs = { "csharpier" },
+      },
+      formatters = {
+        ["clang-format"] = {
+          prepend_args = function(_, ctx)
+            if has_clang_format_file(ctx.filename) then
+              return {}
+            end
+            return { "--style=" .. clang_format_fallback }
+          end,
+        },
       },
       format_on_save = {
         timeout_ms = 1500,
