@@ -27,7 +27,7 @@ return {
       {
         "<leader>fb",
         function()
-          require("telescope.builtin").buffers()
+          require("telescope.builtin").buffers({ sort_mru = true, ignore_current_buffer = true })
         end,
         desc = "Buffers",
       },
@@ -45,10 +45,42 @@ return {
         end,
         desc = "Help tags",
       },
+      {
+        "<leader>fr",
+        function()
+          require("telescope.builtin").resume()
+        end,
+        desc = "Resume last search",
+      },
+      {
+        "<leader>fs",
+        function()
+          require("telescope.builtin").lsp_document_symbols()
+        end,
+        desc = "Document symbols",
+      },
+      {
+        "<leader>fS",
+        function()
+          require("telescope.builtin").lsp_dynamic_workspace_symbols()
+        end,
+        desc = "Workspace symbols",
+      },
+      {
+        "<leader>fd",
+        function()
+          require("telescope.builtin").diagnostics({ bufnr = 0 })
+        end,
+        desc = "Buffer diagnostics",
+      },
     },
     opts = {
       defaults = {
         hidden = true,
+        path_display = { "smart" },
+        layout_config = {
+          horizontal = { preview_width = 0.55 },
+        },
         file_ignore_patterns = {
           "%.git/",
           "build/",
@@ -59,6 +91,14 @@ return {
           "node_modules/",
           "%.o$",
           "%.out$",
+        },
+      },
+      pickers = {
+        find_files = { hidden = true },
+        live_grep = {
+          additional_args = function()
+            return { "--hidden", "--glob", "!.git/" }
+          end,
         },
       },
     },

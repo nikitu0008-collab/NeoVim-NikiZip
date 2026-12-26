@@ -1,7 +1,13 @@
 -- clang-format's own default when no .clang-format is found is LLVM with
--- 2-space indentation. Use the same 4-space style as Neovim instead, while
--- still letting a project's .clang-format win when one exists.
-local clang_format_fallback = "{BasedOnStyle: LLVM, IndentWidth: 4, TabWidth: 4, UseTab: Never, ColumnLimit: 100}"
+-- 2-space indentation. Use a 4-space LLVM-based style instead, while still
+-- letting a project's .clang-format win when one exists.
+local clang_format_fallback = table.concat({
+  "{BasedOnStyle: LLVM, IndentWidth: 4, TabWidth: 4, UseTab: Never,",
+  " AccessModifierOffset: -4, BreakBeforeBraces: Attach,",
+  " AllowShortIfStatementsOnASingleLine: Never, AllowShortFunctionsOnASingleLine: Empty,",
+  " AllowShortLoopsOnASingleLine: false, PointerAlignment: Left, ColumnLimit: 120,",
+  " SortIncludes: true}",
+}, "")
 
 local function has_clang_format_file(filename)
   if not filename or filename == "" then
@@ -24,6 +30,15 @@ return {
         end,
         desc = "Format buffer",
       },
+      {
+        "<leader>cF",
+        function()
+          vim.g.disable_autoformat = not vim.g.disable_autoformat
+          local state = vim.g.disable_autoformat and "disabled" or "enabled"
+          vim.notify("Format on save " .. state)
+        end,
+        desc = "Toggle format on save",
+      },
     },
     opts = {
       formatters_by_ft = {
@@ -35,6 +50,8 @@ return {
       },
       formatters = {
         ["clang-format"] = {
+          -- Respect a project's .clang-format; when there is none, pass an
+          -- inline --style= (--fallback-style only accepts preset names).
           prepend_args = function(_, ctx)
             if has_clang_format_file(ctx.filename) then
               return {}
@@ -43,10 +60,12 @@ return {
           end,
         },
       },
-      format_on_save = {
-        timeout_ms = 1500,
-        lsp_format = "fallback",
-      },
+      format_on_save = function()
+        if vim.g.disable_autoformat or vim.b.disable_autoformat then
+          return
+        end
+        return { timeout_ms = 1500, lsp_format = "fallback" }
+      end,
     },
   },
 

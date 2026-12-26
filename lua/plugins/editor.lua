@@ -21,6 +21,13 @@ return {
   },
 
   {
+    "kylechui/nvim-surround",
+    version = "*",
+    event = "VeryLazy",
+    opts = {},
+  },
+
+  {
     "folke/flash.nvim",
     event = "VeryLazy",
     keys = {
@@ -68,13 +75,6 @@ return {
       -- `:TodoTelescope` delegates to `:Telescope todo-comments`.
       require("telescope").load_extension("todo-comments")
     end,
-  },
-
-  {
-    "kylechui/nvim-surround",
-    event = { "BufReadPre", "BufNewFile" },
-    version = "*",
-    config = true,
   },
 
   {

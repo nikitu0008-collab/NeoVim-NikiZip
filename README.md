@@ -1,4 +1,4 @@
-# 🚀 NeoVim-NikiZip
+# NeoVim-NikiZip
 
 A lightweight Neovim configuration focused on **C++, Rust, C# and backend / systems development**.
 
@@ -13,14 +13,16 @@ manually assembling an LSP, formatter, debugger and plugin stack.
 - **C#**: `csharp_ls`, `csharpier` and .NET debugging with `netcoredbg`.
 - **Python**: `pyright` with automatic virtualenv detection (`.venv`, `venv`, `env`).
 - **Completion**: `nvim-cmp` + `cmp-buffer` / `cmp-path` / LuaSnip with `lspkind` icons.
-- **Formatting**: Conform with format-on-save, a 4-space clang-format fallback and LSP fallback.
+- **Formatting**: Conform with format-on-save (toggle with `<leader>cF`), a 4-space
+  clang-format fallback and LSP fallback.
 - **Linting**: `nvim-lint` (clang-tidy) on save.
 - **Debugging**: `nvim-dap` with project-aware C/C++ launch configurations, DAP UI and virtual text.
-- **Navigation**: Telescope, Neo-tree, Flash and Trouble.
-- **Editing**: Comment.nvim, nvim-autopairs, nvim-surround, mini.move, todo-comments,
+- **Navigation**: Telescope, Neo-tree, Flash and Trouble, plus Telescope-backed LSP pickers.
+- **Editing**: Comment.nvim, nvim-surround, nvim-autopairs, mini.move, todo-comments,
   nvim-colorizer, dressing, neo-scroll and smear-cursor.
 - **UI**: Koda by default with a full theme manager, lualine, bufferline, indent-blankline,
   which-key, alpha-nvim dashboard, satellite scrollbar, snacks and presence.
+- **Terminal & Git**: toggleterm (float, horizontal, Lazygit) and extended gitsigns actions.
 - **Reproducible plugins** through `lazy-lock.json`.
 
 ## Requirements
@@ -34,7 +36,7 @@ manually assembling an LSP, formatter, debugger and plugin stack.
 - Rust toolchain (`rustc`, `cargo`, `rustfmt`) for Rust
 - .NET SDK (`dotnet`) for C#
 - Python 3 (optional, for Python projects with `pyright`)
-- A Nerd Font for icons
+- A Nerd Font for icons, selected in your terminal profile (e.g. `JetBrainsMono NF`)
 
 On Windows the prerequisites can be installed with:
 
@@ -89,15 +91,30 @@ formatters and debug adapters. That may take a few minutes.
 | Buffers | `<leader>fb` |
 | Recent files | `<leader>fo` |
 | Help tags | `<leader>fh` |
+| Resume last Telescope search | `<leader>fr` |
+| Document symbols (Telescope) | `<leader>fs` |
+| Workspace symbols (Telescope) | `<leader>fS` |
+| Buffer diagnostics (Telescope) | `<leader>fd` |
 | File explorer | `<leader>e` |
 | Reveal current file | `<leader>er` |
+| Next/previous buffer | `<S-l>` / `<S-h>` |
+| Save file | `<leader>w` |
 | Format buffer | `<leader>cf` |
+| Toggle format on save | `<leader>cF` |
 | Code action | `<leader>ca` |
 | Rename symbol | `<leader>cr` |
 | Line diagnostics | `<leader>cd` |
+| LSP document/workspace symbols | `<leader>cs` / `<leader>cS` |
+| Toggle inlay hints | `<leader>ch` |
+| Go to definition/declaration/impl/type | `gd` / `gD` / `gI` / `gy` |
 | Toggle diagnostics | `<leader>xx` |
 | Buffer diagnostics | `<leader>xX` |
-| Toggle terminal | `<leader>tt` |
+| Terminal (float) | `<leader>tt` |
+| Terminal (horizontal) | `<leader>th` |
+| Lazygit terminal | `<leader>tg` |
+| Gitsigns stage/reset buffer | `<leader>gS` / `<leader>gR` |
+| Gitsigns blame / toggle blame | `<leader>gb` / `<leader>gB` |
+| Gitsigns diff current file | `<leader>gd` |
 | Toggle breakpoint | `<leader>db` |
 | Terminate debug session | `<leader>dt` |
 | Toggle debug REPL | `<leader>dr` |
@@ -166,12 +183,12 @@ The configuration also provides:
 - C/C++ IntelliSense and clang-tidy need `compile_commands.json`. CMake tools copies it to
   the project root after `CMakeGenerate` (`cmake_compile_commands_options` in
   `lua/plugins/project.lua`).
-- `s` / `S` are remapped by Flash. Use `cl` / `cc` if you need the default substitute behaviour.
-- Format-on-save only runs for filetypes with a configured formatter
-  (`c`, `cpp`, `rust`, `lua`, `cs`).
 - C/C++ files are formatted with `clang-format` on save. A project's own `.clang-format` is
-  respected; when there is none, a 4-space LLVM-based fallback is used (`IndentWidth: 4`,
-  `TabWidth: 4`, `UseTab: Never`, `ColumnLimit: 100`) instead of clang-format's 2-space default.
+  respected; when there is none, Conform passes a 4-space LLVM-based fallback (`IndentWidth: 4`,
+  `TabWidth: 4`, `UseTab: Never`, `ColumnLimit: 120`, ...) instead of clang-format's 2-space default.
+- `s` / `S` are remapped by Flash. Use `cl` / `cc` if you need the default substitute behaviour.
+- Format-on-save runs for configured formatters (`c`, `cpp`, `rust`, `lua`, `cs`) and can be
+  toggled with `<leader>cF`.
 - Themes are loaded lazily and the selection is persisted in `stdpath("state")/theme.txt`.
   Koda is the default; `:Theme` opens the picker, and `:Theme <name>` sets a theme directly
   (see `lua/config/colorschemes.lua` for the full list, including Catppuccin and Yorumi).
@@ -182,8 +199,8 @@ The configuration also provides:
   `VIRTUAL_ENV` before falling back to `python3`/`python`.
 - `.h` files are treated as `c` and `.hpp` files as `cpp`. Folding uses `#pragma region` /
   `#pragma endregion` markers.
-- `Tab` / `S-Tab` still switch buffers with native `:bnext` / `:bprevious`; bufferline follows
-  the same buffer order.
+- Buffer cycling uses `<S-h>` / `<S-l>` to keep `<Tab>` / `<C-i>` available for jumplist
+  navigation; bufferline follows the same buffer order.
 
 ## License
 
