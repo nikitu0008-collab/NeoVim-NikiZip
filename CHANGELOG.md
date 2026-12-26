@@ -1,5 +1,49 @@
 # Changelog
 
+## 2.1.0 - 2026-12-26
+
+### Added
+
+- Theme manager ported from SalarAlo's configuration: lazily loaded colorscheme
+  collections (Koda, TokyoNight, Catppuccin, Kanagawa, Rose Pine, Gruvbox, Nord,
+  OneDark, Nightfox, Everforest, Sonokai, Edge, Material, Dracula, GitHub,
+  Oxocarbon, Base16, plain and Yorumi), persisted selection in
+  `stdpath("state")/theme.txt`, Koda as the default theme, `:Theme [name]`,
+  `:ThemeNext` and `:ThemePrev` while keeping `<leader>tp`, `:Tp` and
+  `:ThemePicker` working.
+- `alpha-nvim` dashboard with the SalarAlo art and menu (new file, find file,
+  live grep, file explorer, recent files, quit).
+- `bufferline.nvim` using the native `:bnext` / `:bprevious` buffer order and
+  syncing its highlights on `ColorScheme`.
+- `lspkind.nvim` icons for `nvim-cmp` completion items.
+- Editor plugins: `nvim-surround`, `mini.move`, `nvim-colorizer.lua`,
+  `dressing.nvim` and `satellite.nvim`.
+- Optional integrations: `snacks.nvim`, `presence.nvim` and `pyright` with
+  automatic virtualenv detection (including Windows `Scripts/python.exe` and
+  `VIRTUAL_ENV`).
+- Improved C/C++ DAP setup: `lldb-dap` preferred with `codelldb` fallback,
+  project root detection, executable auto-discovery in `build/`, `bin/`,
+  `build/Debug/`, `out/` (plus `.exe` on Windows), and `Launch`,
+  `Launch with args` and `Attach to process` configurations.
+- Editor options: `copyindent`, `preserveindent`, `backspace = "indent,eol,start"`,
+  marker folding on `#pragma region` / `#pragma endregion`, and explicit `.h`/`.hpp`
+  filetype mapping.
+- `init.lua` rotates `lsp.log` when it exceeds 10 MB and logs LSP errors only.
+
+### Changed
+
+- `lualine` now uses `theme = "auto"`, shows the git branch, diagnostics, lazy
+  update counter and encoding/fileformat/filetype, and refreshes on `ColorScheme`.
+- `catppuccin` is a lazily loaded colorscheme instead of forcing a hardcoded theme.
+- `lazy.nvim` luarocks support is disabled: it tried to bootstrap `hererocks`
+  for plugins that ship a rockspec (e.g. `oxocarbon.nvim`) on machines without
+  a working Python, causing a "Too many rounds of missing plugins" error on start.
+
+### Removed
+
+- `dashboard-nvim` and `theme-picker.nvim` (replaced by `alpha-nvim` and the
+  new theme system).
+
 ## 2.0.0 - 2026-12-08
 
 ### Fixed

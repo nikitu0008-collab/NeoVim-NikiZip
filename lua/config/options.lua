@@ -12,6 +12,9 @@ opt.shiftwidth = 4
 opt.expandtab = true
 opt.autoindent = true
 opt.smartindent = true
+opt.copyindent = true
+opt.preserveindent = true
+opt.backspace = "indent,eol,start"
 
 -- Windows
 opt.wrap = false
@@ -19,6 +22,10 @@ opt.scrolloff = 8
 opt.sidescrolloff = 8
 opt.splitright = true
 opt.splitbelow = true
+
+-- Folds (C/C++ region markers)
+opt.foldmethod = "marker"
+opt.foldmarker = "#pragma region,#pragma endregion"
 
 -- GUI font (used by GUIs such as Neovide / nvim-qt)
 opt.guifont = "JetBrainsMono Nerd Font Mono:h13:w500"
@@ -118,3 +125,11 @@ function _G.custom_winbar()
 end
 
 opt.winbar = "%{%v:lua.custom_winbar()%}"
+
+-- Treat C/C++ headers explicitly (clangd and the C/C++ parsers handle both).
+vim.filetype.add({
+  extension = {
+    h = "c",
+    hpp = "cpp",
+  },
+})

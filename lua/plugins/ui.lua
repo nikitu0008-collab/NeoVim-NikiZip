@@ -2,11 +2,14 @@ return {
   {
     "catppuccin/nvim",
     name = "catppuccin",
+    lazy = true,
     priority = 1000,
     opts = {
       flavour = "mocha",
       transparent_background = false,
       integrations = {
+        alpha = true,
+        bufferline = true,
         cmp = true,
         gitsigns = true,
         treesitter = true,
@@ -14,35 +17,50 @@ return {
         which_key = true,
         neotree = { enabled = true },
         lualine = true,
-        dashboard = true,
         mason = true,
         native_lsp = { enabled = true },
       },
     },
-    config = function(_, opts)
-      require("catppuccin").setup(opts)
-      vim.cmd.colorscheme("catppuccin")
-    end,
-  },
-
-  -- Extra colorschemes available from the theme picker (<leader>tp)
-  {
-    "oskarnurm/koda.nvim",
-    name = "koda",
-  },
-  {
-    "yorumicolors/yorumi.nvim",
   },
 
   {
     "nvim-lualine/lualine.nvim",
     dependencies = { "nvim-tree/nvim-web-devicons" },
-    opts = {
-      options = {
-        theme = "catppuccin-mocha",
-        globalstatus = true,
-      },
-    },
+    opts = function()
+      local lazy_status = require("lazy.status")
+
+      return {
+        options = {
+          theme = "auto",
+          globalstatus = true,
+        },
+        sections = {
+          lualine_b = {
+            { "branch" },
+            { "diagnostics" },
+          },
+          lualine_x = {
+            {
+              lazy_status.updates,
+              cond = lazy_status.has_updates,
+            },
+            { "encoding" },
+            { "fileformat" },
+            { "filetype" },
+          },
+        },
+      }
+    end,
+    config = function(_, opts)
+      require("lualine").setup(opts)
+
+      vim.api.nvim_create_autocmd("ColorScheme", {
+        group = vim.api.nvim_create_augroup("NikiZipLualineThemeSync", { clear = true }),
+        callback = function()
+          require("lualine").refresh()
+        end,
+      })
+    end,
   },
 
   {
@@ -83,47 +101,76 @@ return {
   },
 
   {
-    "nvimdev/dashboard-nvim",
+    "goolord/alpha-nvim",
     event = "VimEnter",
     dependencies = { "nvim-tree/nvim-web-devicons" },
     config = function()
-      require("dashboard").setup({
-        theme = "doom",
-        config = {
-          header = {
-            "",
-            "   _   _ _ _    _ ______ _       ",
-            "  | \\ | (_) | _(_)___  (_) |_ __ ",
-            "  |  \\| | | |/ / |  / /| | | '_ \\",
-            "  | |\\  | |   <| | / / | | | |_) |",
-            "  |_| \\_|_|_|\\_\\_|/_/  |_|_| .__/",
-            "                           |_|    ",
-            "",
-            "       NeoVim-NikiZip",
-            "   C++ • Rust • C# • Backend",
-            "",
-          },
-          center = {
-            {
-              icon = "  ",
-              desc = "Find file",
-              key = "f",
-              action = function()
-                require("telescope.builtin").find_files()
-              end,
-            },
-            { icon = "  ", desc = "New file", key = "n", action = "ene" },
-            {
-              icon = "  ",
-              desc = "Recent files",
-              key = "r",
-              action = function()
-                require("telescope.builtin").oldfiles()
-              end,
-            },
-            { icon = "  ", desc = "Quit", key = "q", action = "qa" },
-          },
-        },
+      local alpha = require("alpha")
+      local dashboard = require("alpha.themes.dashboard")
+
+      dashboard.section.header.val = {
+        [[                                                                     ]],
+        [[       ███████████           █████      ██                     ]],
+        [[      ███████████             █████                             ]],
+        [[      ████████████████ ███████████ ███   ███████     ]],
+        [[     ████████████████ ████████████ █████ ██████████████   ]],
+        [[    █████████████████████████████ █████ █████ ████ █████   ]],
+        [[  ██████████████████████████████████ █████ █████ ████ █████  ]],
+        [[ ██████  ███ █████████████████ ████ █████ █████ ████ ██████ ]],
+        [[ ██████   ██  ███████████████   ██ █████████████████ ]],
+        [[ ██████   ██  ███████████████   ██ █████████████████ ]],
+      }
+
+      -- Telescope and Neo-tree are lazy-loaded on keymaps, so the dashboard
+      -- buttons load them through `require` instead of `:Telescope`/`:Neotree`
+      -- commands that do not exist yet.
+      dashboard.section.buttons.val = {
+        dashboard.button("n", "  New file", "<cmd>ene<CR>"),
+        dashboard.button("f", "󰱼  Find file", "<cmd>lua require('telescope.builtin').find_files()<CR>"),
+        dashboard.button("g", "  Live grep", "<cmd>lua require('telescope.builtin').live_grep()<CR>"),
+        dashboard.button(
+          "e",
+          "  Toggle file explorer",
+          "<cmd>lua require('neo-tree.command').execute({ toggle = true })<CR>"
+        ),
+        dashboard.button("r", "  Recent files", "<cmd>lua require('telescope.builtin').oldfiles()<CR>"),
+        dashboard.button("q", "  Quit", "<cmd>qa<CR>"),
+      }
+
+      alpha.setup(dashboard.opts)
+
+      vim.api.nvim_create_autocmd("FileType", {
+        group = vim.api.nvim_create_augroup("NikiZipAlpha", { clear = true }),
+        pattern = "alpha",
+        command = "setlocal nofoldenable",
+      })
+    end,
+  },
+
+  {
+    "folke/snacks.nvim",
+    opts = {},
+  },
+
+  {
+    "lewis6991/satellite.nvim",
+    opts = {},
+  },
+
+  {
+    "andweeb/presence.nvim",
+    event = "VeryLazy",
+    config = function()
+      require("presence").setup({
+        auto_update = true,
+        neovim_image_text = "Neovim",
+        main_image = "neovim",
+        log_level = nil,
+        debounce_timeout = 10,
+        enable_line_number = false,
+        blacklist = {},
+        buttons = true,
+        show_time = true,
       })
     end,
   },

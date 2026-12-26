@@ -7,16 +7,20 @@ manually assembling an LSP, formatter, debugger and plugin stack.
 
 ## Highlights
 
-- **C/C++**: `clangd`, `clang-format`, `clang-tidy`, CMake tools and DAP (`codelldb`).
+- **C/C++**: `clangd`, `clang-format`, `clang-tidy`, CMake tools and DAP (`lldb-dap`,
+  falling back to `codelldb`).
 - **Rust**: `rustaceanvim`, `rust-analyzer`, `rustfmt`, Clippy and `rustaceanvim` DAP.
 - **C#**: `csharp_ls`, `csharpier` and .NET debugging with `netcoredbg`.
-- **Completion**: `nvim-cmp` + `cmp-buffer` / `cmp-path` / LuaSnip.
+- **Python**: `pyright` with automatic virtualenv detection (`.venv`, `venv`, `env`).
+- **Completion**: `nvim-cmp` + `cmp-buffer` / `cmp-path` / LuaSnip with `lspkind` icons.
 - **Formatting**: Conform with format-on-save and LSP fallback.
 - **Linting**: `nvim-lint` (clang-tidy) on save.
-- **Debugging**: `nvim-dap`, DAP UI and virtual text.
+- **Debugging**: `nvim-dap` with project-aware C/C++ launch configurations, DAP UI and virtual text.
 - **Navigation**: Telescope, Neo-tree, Flash and Trouble.
-- **Editing**: Comment.nvim, nvim-autopairs, todo-comments, neo-scroll and smear-cursor.
-- **UI**: Catppuccin, lualine, indent-blankline, which-key, dashboard and a theme picker.
+- **Editing**: Comment.nvim, nvim-autopairs, nvim-surround, mini.move, todo-comments,
+  nvim-colorizer, dressing, neo-scroll and smear-cursor.
+- **UI**: Koda by default with a full theme manager, lualine, bufferline, indent-blankline,
+  which-key, alpha-nvim dashboard, satellite scrollbar, snacks and presence.
 - **Reproducible plugins** through `lazy-lock.json`.
 
 ## Requirements
@@ -29,6 +33,7 @@ manually assembling an LSP, formatter, debugger and plugin stack.
 - `curl` and `tar`
 - Rust toolchain (`rustc`, `cargo`, `rustfmt`) for Rust
 - .NET SDK (`dotnet`) for C#
+- Python 3 (optional, for Python projects with `pyright`)
 - A Nerd Font for icons
 
 On Windows the prerequisites can be installed with:
@@ -44,8 +49,10 @@ If `tree-sitter` is missing, the configuration skips parser installation and sho
 `:checkhealth` lists everything that is missing.
 
 Language servers, formatters and debug adapters (`clangd`, `clang-format`, `rust-analyzer`,
-`csharp-ls`, `codelldb`, `netcoredbg`, ...) are installed through Mason on first launch.
-The Rust toolchain and the .NET SDK have to be installed separately.
+`csharp-ls`, `pyright`, `codelldb`, `netcoredbg`, ...) are installed through Mason on first launch.
+The Rust toolchain, the .NET SDK and Python (if you work with Python) have to be installed
+separately. For C/C++ debugging `lldb-dap` from LLVM takes priority when it is in `PATH`,
+otherwise Mason's `codelldb` is used.
 
 ## Installation
 
@@ -102,7 +109,9 @@ formatters and debug adapters. That may take a few minutes.
 | CMake build | `<leader>mb` |
 | CMake run | `<leader>mr` |
 | CMake tests | `<leader>mt` |
-| Theme picker | `<leader>tp` (or `:Tp`) |
+| Theme picker | `<leader>tp` (or `:Tp` / `:ThemePicker`) |
+| Set theme | `:Theme <name>` |
+| Next / previous theme | `:ThemeNext` / `:ThemePrev` |
 | Toggle comment | `gcc` / `gbc` / `<leader>/` |
 | Todo list | `<leader>st` |
 
@@ -115,11 +124,16 @@ formatters and debug adapters. That may take a few minutes.
 └── lua/
     ├── config/
     │   ├── autocmds.lua
+    │   ├── colorschemes.lua
     │   ├── diagnostics.lua
     │   ├── health.lua
     │   ├── keymaps.lua
-    │   └── options.lua
+    │   ├── koda.lua
+    │   ├── options.lua
+    │   └── theme.lua
     └── plugins/
+        ├── bufferline.lua
+        ├── colorscheme.lua
         ├── completion.lua
         ├── debug.lua
         ├── editor.lua
@@ -131,7 +145,6 @@ formatters and debug adapters. That may take a few minutes.
         ├── project.lua
         ├── rust.lua
         ├── smear-cursor.lua
-        ├── theme-picker.lua
         ├── treesitter.lua
         └── ui.lua
 ```
@@ -156,6 +169,18 @@ The configuration also provides:
 - `s` / `S` are remapped by Flash. Use `cl` / `cc` if you need the default substitute behaviour.
 - Format-on-save only runs for filetypes with a configured formatter
   (`c`, `cpp`, `rust`, `lua`, `cs`).
+- Themes are loaded lazily and the selection is persisted in `stdpath("state")/theme.txt`.
+  Koda is the default; `:Theme` opens the picker, and `:Theme <name>` sets a theme directly
+  (see `lua/config/colorschemes.lua` for the full list, including Catppuccin and Yorumi).
+- C/C++ DAP configurations (`Launch`, `Launch with args`, `Attach to process`) look for the
+  executable next to the project root and in `build/`, `bin/`, `build/debug/`, `build/Debug/`,
+  `out/`, `out/Debug/`, `out/Release/` (with `.exe` on Windows) before asking for a path.
+- Python LSP (`pyright`) looks for `.venv`, `venv` or `env` in the project root and for
+  `VIRTUAL_ENV` before falling back to `python3`/`python`.
+- `.h` files are treated as `c` and `.hpp` files as `cpp`. Folding uses `#pragma region` /
+  `#pragma endregion` markers.
+- `Tab` / `S-Tab` still switch buffers with native `:bnext` / `:bprevious`; bufferline follows
+  the same buffer order.
 
 ## License
 

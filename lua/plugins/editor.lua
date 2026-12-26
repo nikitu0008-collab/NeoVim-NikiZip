@@ -69,4 +69,31 @@ return {
       require("telescope").load_extension("todo-comments")
     end,
   },
+
+  {
+    "kylechui/nvim-surround",
+    event = { "BufReadPre", "BufNewFile" },
+    version = "*",
+    config = true,
+  },
+
+  {
+    "echasnovski/mini.move",
+    version = false,
+    opts = {},
+  },
+
+  {
+    "catgoose/nvim-colorizer.lua",
+    name = "nvim-colorizer-catgoose",
+    config = function()
+      require("colorizer").setup()
+    end,
+  },
+
+  {
+    "stevearc/dressing.nvim",
+    event = "VeryLazy",
+    opts = {},
+  },
 }
